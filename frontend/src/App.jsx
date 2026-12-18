@@ -85,6 +85,20 @@ export default function App() {
     }
   }, [isLoading]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(`${API_URL}/`, {
+      method: "GET",
+      signal: controller.signal,
+      cache: "no-store",
+    }).catch(() => {
+      // Ignore background wake-up errors; chat requests report real failures
+    });
+
+    return () => controller.abort();
+  }, []);
+
   async function sendQuestion(rawText) {
     const trimmed = rawText.trim();
     if (!trimmed || isLoading) return;
